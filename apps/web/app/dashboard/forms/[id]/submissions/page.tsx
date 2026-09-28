@@ -6,6 +6,26 @@ import { useParams } from "next/navigation";
 import { useGetSubmissionsByFormId , useDeleteSubmission } from "~/hooks/api/form-submission";
 import { useGetFields } from "~/hooks/api/form-field";
 
+///csv export
+
+
+const escapeCsvValue = (value: string) => {
+  const hasSpecialCharacter =
+    value.includes(",") ||
+    value.includes('"') ||
+    value.includes("\n");
+
+  if (!hasSpecialCharacter) {
+    return value;
+  }
+
+  const escapedValue =
+    value.replaceAll('"', '""');
+
+  return `"${escapedValue}"`;
+};
+  
+
 type Submission = {
     id: string;
     formId?: string | null;
@@ -37,6 +57,13 @@ const {
 
     const rows = useMemo(() => (submissions ?? []) as Submission[], [submissions]);
 
+
+    
+
+
+
+
+
     const loading = subsLoading || fieldsLoading;
 
     if (loading) return <div className="p-6">Loading submissions…</div>;
@@ -49,11 +76,83 @@ if (error) {
 }
 
 
+//ye csv part
+
+
+const orderedFields = (fields ?? [])
+  .slice()
+  .sort(
+    (a, b) =>
+      parseFloat(a.index) - parseFloat(b.index)
+  );
+
+
+const headerCells = ["submitted at" , ...orderedFields.map((field) => field.label)]
+
+const headerRow = headerCells.map((cell)=> escapeCsvValue(cell)).join(",")
+
+
+//now values
+const dataRows = rows.map((submission) => {
+  const fieldValues = orderedFields.map((field) => {
+    const submittedValue = submission.values?.find(
+      (value) => value.fieldId === field.id
+    );
+
+    return submittedValue
+      ? submittedValue.value
+      : "";
+  });
+
+  // abhi yahan fieldValues mil gaya
+  const rowCells = [submission.createdAt
+     ? new Date(submission.createdAt).toLocaleString()
+     :"" ,
+     ...fieldValues
+  ]
+
+ return rowCells.map((cells)=> escapeCsvValue(cells)).join(",")
+});
+
+
+
+  // 👇 YAHAN download function
+  const handleExportCsv = () => {
+
+const csvPattern = `${headerRow}\n${dataRows.join("\n")}`
+
+    const blob = new Blob(
+      [csvPattern],
+      { type: "text/csv" }
+    );
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "submissions.csv";
+
+    link.click();
+
+    URL.revokeObjectURL(url);
+  };
+
+
+
+  
 
     return (
         <main className="min-h-screen bg-slate-50 p-6">
             <div className="mx-auto max-w-5xl bg-white rounded-md shadow-sm p-6">
                 <h2 className="text-lg font-semibold mb-4 text-slate-900">Submissions</h2>
+
+
+    <button
+  type="button"
+  onClick={handleExportCsv}
+>
+  Export CSV
+</button>            
 
                 <div className="mb-4 text-sm text-slate-600">Total: {rows.length}</div>
 
@@ -139,3 +238,6 @@ if (error) {
         </main>
     );
 }
+
+
+
