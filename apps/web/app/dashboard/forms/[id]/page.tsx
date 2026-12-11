@@ -4,6 +4,8 @@
 
 import { useEffect,useState, type FormEvent } from "react";
 import { useParams } from "next/navigation";
+import Link from "next/link";
+import { ArrowLeft, Eye, Plus } from "lucide-react";
 
 import { useCreateField, useGetFields ,useUpdateField, useDeleteField } from "~/hooks/api/form-field";
 
@@ -143,15 +145,26 @@ const handleDelete = async () => {
   setDeleteFieldId(null);
 };
     
-     return(<main className="min-h-screen bg-black px-6 py-6 text-white">
+     return(<main className="text-white">
         
-            <div className="mx-auto max-w-3xl">
-                <div className="flex items-center justify-between mb-6">
-                    <h1 className="text-2xl font-semibold">Form Builder</h1>
+            <div className="mx-auto max-w-4xl">
+                <Link href="/dashboard/forms" className="mb-5 inline-flex items-center gap-2 text-sm text-white/45 transition hover:text-white">
+                    <ArrowLeft className="size-4" /> All forms
+                </Link>
+                <div className="mb-7 flex flex-col gap-5 rounded-[1.75rem] border border-white/[0.09] bg-gradient-to-br from-[#1a2327] to-[#14161d] p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+                    <div>
+                        <p className="text-xs font-medium uppercase tracking-[0.16em] text-emerald-100/65">Form studio</p>
+                        <h1 className="mt-2 text-3xl font-semibold tracking-tight">Build your form</h1>
+                        <p className="mt-2 text-sm text-white/50">{fields?.length ?? 0} {fields?.length === 1 ? "question" : "questions"} · Add and arrange your form fields.</p>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                        <Button asChild variant="outline" className="rounded-xl border-white/10 bg-white/[0.03] text-white hover:bg-white/[0.08]">
+                            <Link href={`/form/${formId}`}><Eye className="mr-2 size-4" /> Preview</Link>
+                        </Button>
 
                     <Dialog open={open} onOpenChange={setOpen}>
                         <DialogTrigger asChild>
-                            <Button className="bg-white text-black">Create Field</Button>
+                            <Button className="rounded-xl bg-emerald-200 text-slate-950 hover:bg-emerald-100"><Plus className="mr-2 size-4" /> Add field</Button>
                         </DialogTrigger>
 
                         <DialogContent className="border-white/10 bg-zinc-950 text-white sm:max-w-md">
@@ -188,7 +201,7 @@ const handleDelete = async () => {
                                                     | "PASSWORD",
                                             )
                                         }
-                                        className="w-full rounded-md border bg-transparent px-3 py-2 text-sm text-white"
+                                        className="w-full rounded-xl border border-white/10 bg-[#11161b] px-3 py-2.5 text-sm text-white"
                                     >
                                         <option value="TEXT">Text</option>
                                         <option value="NUMBER">Number</option>
@@ -244,33 +257,39 @@ const handleDelete = async () => {
                             </form>
                         </DialogContent>
                     </Dialog>
+                    </div>
                 </div>
 
-                <section className="grid gap-3">
-                    <div className="border border-white/10 bg-white/5 p-6 text-sm text-white/60">
-                        Form canvas
+                <section className="rounded-[1.75rem] border border-white/[0.08] bg-[#14191f]/80 p-5 sm:p-7">
+                    <div className="mb-5 flex items-center justify-between">
+                        <div>
+                            <h2 className="text-lg font-semibold">Questions</h2>
+                            <p className="mt-1 text-sm text-white/45">Add the fields you want people to answer.</p>
+                        </div>
+                        <span className="rounded-lg border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-xs text-white/45">{fields?.length ?? 0} total</span>
                     </div>
 
                     {fieldsLoading ? (
-                        <div className="border border-white/10 bg-white/5 p-4 text-sm text-white/50">
+                        <div className="rounded-xl border border-white/[0.08] bg-black/15 p-5 text-sm text-white/50">
                             Loading fields...
                         </div>
                     ) : fields && fields.length > 0 ? (
-                        fields.map((f) => (
+                        fields.map((f, index) => (
                             <div
                                 key={f.id}
-                                className="border border-white/10 bg-white/5 p-4 flex items-center justify-between"
+                                className="mb-3 flex flex-col gap-4 rounded-2xl border border-white/[0.08] bg-black/15 p-4 transition hover:border-white/[0.14] sm:flex-row sm:items-center sm:justify-between sm:p-5"
                             >
-                                <div>
-                                    <div className="text-white font-medium">{f.label}</div>
-                                    <div className="text-white/60 text-sm">
-                                        {f.description || f.placeholder || ""}
+                                <div className="flex min-w-0 items-start gap-3">
+                                    <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-white/[0.06] text-xs font-medium text-white/50">{String(index + 1).padStart(2, "0")}</span>
+                                    <div className="min-w-0">
+                                        <div className="font-medium text-white">{f.label}{f.isRequired ? <span className="ml-1 text-rose-300">*</span> : null}</div>
+                                        <div className="mt-1 text-sm text-white/45">{f.description || f.placeholder || "No helper text"}</div>
                                     </div>
                                 </div>
 
-    <div className="flex items-center gap-3">
-  <div className="text-sm text-white/60">
-    {f.type}
+    <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+  <div className="rounded-lg bg-white/[0.05] px-2.5 py-1.5 text-xs text-white/50">
+    {f.type.replace("_", " ")}
   </div>
 
   <Button
@@ -292,8 +311,10 @@ const handleDelete = async () => {
                             </div>
                         ))
                     ) : (
-                        <div className="border border-white/10 bg-white/5 p-4 text-sm text-white/60">
-                            No fields yet.
+                        <div className="rounded-2xl border border-dashed border-white/15 bg-black/10 px-6 py-12 text-center">
+                            <span className="mx-auto grid size-11 place-items-center rounded-xl bg-emerald-200/10 text-emerald-100"><Plus className="size-5" /></span>
+                            <h3 className="mt-4 font-medium text-white">Start with your first question</h3>
+                            <p className="mt-1 text-sm text-white/45">Add a field to shape what your audience can share.</p>
                         </div>
                     )}
                 </section>
@@ -314,7 +335,7 @@ const handleDelete = async () => {
             <DialogTitle>Edit Field</DialogTitle>
 
             <DialogDescription className="text-white/60">
-                Update this field's settings.
+                Update this field&apos;s settings.
             </DialogDescription>
         </DialogHeader>
 
@@ -348,7 +369,7 @@ const handleDelete = async () => {
                                 | "PASSWORD",
                         )
                     }
-                    className="w-full rounded-md border bg-transparent px-3 py-2 text-sm text-white"
+                    className="w-full rounded-xl border border-white/10 bg-[#11161b] px-3 py-2.5 text-sm text-white"
                 >
                     <option value="TEXT">Text</option>
                     <option value="NUMBER">Number</option>

@@ -6,7 +6,7 @@ import { useEffect , useState, type FormEvent } from "react";
 import Link from "next/link";
 import {Check,
   Copy,
-  ExternalLink, Eye, PencilLine, Share2 } from "lucide-react";
+  ExternalLink, Eye, PencilLine, Plus, Share2 } from "lucide-react";
 
 import { useCreateForm, useListForms ,useUpdateForm , useDeleteForm , useUpdateFormStatus } from "~/hooks/api/form";
 
@@ -29,7 +29,7 @@ export default function DashboardForms() {
     const [description, setDescription] = useState("");
 
     const { createFormAsync, error, status } = useCreateForm();
-    const { forms, isLoading } = useListForms();
+    const { forms, isLoading, error: formsError } = useListForms();
 
     const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -209,18 +209,19 @@ const handleCloseForm = async () => {
 };
 
     return (
-        <main className="min-h-screen bg-black px-6 py-6 text-white">
-            <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
-                <div className="flex items-center justify-between">
+        <main className="text-white">
+            <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
+                <div className="flex flex-col gap-5 rounded-[1.75rem] border border-white/[0.09] bg-gradient-to-br from-[#1a2327] to-[#14161d] p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
                     <div>
-                        <p className="text-sm text-white/60">Forms</p>
-                        <h1 className="text-2xl font-semibold tracking-tight">Dashboard</h1>
+                        <p className="text-xs font-medium uppercase tracking-[0.16em] text-emerald-100/65">Your workspace</p>
+                        <h1 className="mt-2 text-3xl font-semibold tracking-tight">Your forms</h1>
+                        <p className="mt-2 text-sm text-white/50">Create, organize, and share your forms.</p>
                     </div>
 
                     <Dialog open={open} onOpenChange={setOpen}>
                         <DialogTrigger asChild>
-                            <Button className="bg-white text-black hover:bg-white/90">
-                                Create Form
+                            <Button className="rounded-xl bg-emerald-200 text-slate-950 hover:bg-emerald-100">
+                                <Plus className="mr-2 size-4" /> Create form
                             </Button>
                         </DialogTrigger>
                         <DialogContent className="border-white/10 bg-zinc-950 text-white sm:max-w-md">
@@ -278,36 +279,45 @@ const handleCloseForm = async () => {
 
                 <section className="grid gap-3">
                     {isLoading ? (
-                        <div className="border border-white/10 bg-white/5 p-6 text-sm text-white/50">
-                            Loading forms...
+                        <div className="rounded-2xl border border-white/[0.08] bg-[#14191f]/80 p-8 text-center text-sm text-white/50">
+                            Loading your forms...
+                        </div>
+                    ) : formsError ? (
+                        <div role="alert" className="rounded-2xl border border-red-300/10 bg-red-300/[0.04] p-6 text-sm text-red-300">
+                            Unable to load your forms: {formsError.message}
                         </div>
                     ) : forms && forms.length > 0 ? (
                         forms.map((form) => (
                             <article
                                 key={form.id}
-                                className="border border-white/10 bg-white/5 p-5"
+                                className="rounded-2xl border border-white/[0.08] bg-[#14191f]/75 p-5 transition hover:border-white/[0.14] hover:bg-[#171e24]"
                             >
-                                <div className="flex items-start justify-between gap-4">
-                                    <div className="space-y-1">
-                                        <h2 className="text-base font-medium text-white">
+                                <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+                                    <div className="min-w-0 space-y-2">
+                                        <div className="flex flex-wrap items-center gap-2">
+                                        <h2 className="text-lg font-semibold text-white">
                                             {form.title}
                                         </h2>
-                                        <p className="text-sm text-white/60">
-                                            {form.description || "No description"}
+                                        <span className={`rounded-full px-2.5 py-1 text-[10px] font-medium uppercase tracking-wide ${form.status === "PUBLISHED" ? "bg-emerald-200/10 text-emerald-100" : form.status === "CLOSED" ? "bg-rose-300/10 text-rose-200" : "bg-white/[0.07] text-white/50"}`}>
+                                            {form.status}
+                                        </span>
+                                        </div>
+                                        <p className="max-w-2xl text-sm text-white/50">
+                                            {form.description || "No description added"}
                                         </p>
                                         <span className="block text-xs text-white/35">
                                             {form.createdAt
-                                                ? new Date(form.createdAt).toLocaleDateString()
+                                                ? `Created ${new Date(form.createdAt).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}`
                                                 : ""}
                                         </span>
                                     </div>
 
-                                    <div className="flex shrink-0 items-center gap-2">
+                                    <div className="flex flex-wrap items-center gap-2">
                                         <Button
                                             asChild
                                             variant="outline"
                                             size="icon"
-                                            className="border-white/10 bg-white/5 text-white hover:bg-white/10"
+                                            className="border-white/10 bg-white/[0.03] text-white hover:bg-white/[0.08]"
                                         >
                                             <Link
                                                 href={`/dashboard/forms/${form.id}/submissions`}
@@ -321,7 +331,7 @@ const handleCloseForm = async () => {
                                             asChild
                                             variant="outline"
                                             size="icon"
-                                            className="border-white/10 bg-white/5 text-white hover:bg-white/10"
+                                            className="border-white/10 bg-white/[0.03] text-white hover:bg-white/[0.08]"
                                         >
                                             <Link
                                                 href={`/dashboard/forms/${form.id}`}
@@ -335,7 +345,7 @@ const handleCloseForm = async () => {
   type="button"
   variant="outline"
   size="icon"
-  className="border-white/10 bg-white/5 text-white hover:bg-white/10"
+  className="border-white/10 bg-white/[0.03] text-white hover:bg-white/[0.08]"
   onClick={() => {
     setShareFormId(form.id);
     setCopied(false);
@@ -349,6 +359,7 @@ const handleCloseForm = async () => {
 <Button
   type="button"
   variant="outline"
+  className="border-white/10 bg-white/[0.03] text-white hover:bg-white/[0.08]"
   onClick={() => setEditFormId(form.id)}
 >
   Edit
@@ -366,8 +377,11 @@ const handleCloseForm = async () => {
                             </article>
                         ))
                     ) : (
-                        <div className="border border-white/10 bg-white/5 p-6 text-sm text-white/60">
-                            No forms yet.
+                        <div className="rounded-2xl border border-dashed border-white/15 bg-[#14191f]/60 px-6 py-14 text-center">
+                            <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-emerald-200/10 text-emerald-100"><Plus className="size-5" /></span>
+                            <h2 className="mt-4 font-medium text-white">Create your first form</h2>
+                            <p className="mt-1 text-sm text-white/45">Build a form and start collecting responses in minutes.</p>
+                            <Button onClick={() => setOpen(true)} className="mt-5 rounded-xl bg-emerald-200 text-slate-950 hover:bg-emerald-100"><Plus className="mr-2 size-4" /> New form</Button>
                         </div>
                     )}
                 </section>
@@ -540,6 +554,11 @@ const handleCloseForm = async () => {
     <p className="text-sm text-white/60">
       Status: {sharingForm?.status ?? "Loading..."}
     </p>
+    {updateFormStatusError ? (
+      <p role="alert" className="text-sm text-red-300">
+        {updateFormStatusError.message}
+      </p>
+    ) : null}
 
     {sharingForm?.status === "PUBLISHED" ? (
       <>

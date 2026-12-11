@@ -4,29 +4,30 @@ import "./globals.css";
 import { GlobalProviders } from "~/providers/global";
 
 const geistSans = localFont({
-  src: "./fonts/GeistVF.woff",
-  variable: "--font-geist-sans",
+    src: "./fonts/GeistVF.woff",
+    variable: "--font-geist-sans",
 });
 const geistMono = localFont({
-  src: "./fonts/GeistMonoVF.woff",
-  variable: "--font-geist-mono",
+    src: "./fonts/GeistMonoVF.woff",
+    variable: "--font-geist-mono",
 });
 
 export const metadata: Metadata = {
-  title: "IuForms",
-  description: "Build and share forms with IuForms.",
+    title: "IuForms — Thoughtful forms, better answers",
+    description:
+        "Create thoughtful forms, share them in a click, and manage responses in one workspace.",
 };
 
 export default function RootLayout({
-  children,
+    children,
 }: Readonly<{
-  children: React.ReactNode;
+    children: React.ReactNode;
 }>) {
-  return (
-    <html lang="en" className="dark">
-      <body className={`${geistSans.variable} ${geistMono.variable}`}>
-        <GlobalProviders>{children}</GlobalProviders>
-      </body>
-    </html>
-  );
+    return (
+        <html lang="en" className="dark">
+            <body className={`${geistSans.variable} ${geistMono.variable}`}>
+                <GlobalProviders>{children}</GlobalProviders>
+            </body>
+        </html>
+    );
 }
