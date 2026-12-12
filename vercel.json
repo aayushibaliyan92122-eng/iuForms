@@ -4,32 +4,18 @@
   "services": {
     "api": {
       "root": "apps/api",
-      "framework": "express",
-      "rewrites": [
-        {
-          "source": "/api/trpc/:path*",
-          "destination": "/trpc/:path*"
-        }
-      ]
+      "framework": "express"
     },
     "web": {
       "root": "apps/web",
-      "framework": "nextjs"
-    },
-    "docs": {
-      "root": "my-turborepo/apps/docs",
-      "framework": "nextjs"
-    },
-    "web-2": {
-      "root": "my-turborepo/apps/web",
       "framework": "nextjs"
     }
   },
   "rewrites": [
     {
-      "source": "/docs/(.*)",
+      "source": "/trpc/(.*)",
       "destination": {
-        "service": "docs"
+        "service": "api"
       }
     },
     {
