@@ -1,7 +1,13 @@
+
+
 import { z } from "zod";
 
 const envSchema = z.object({
-  NODE_ENV: z.enum(["development", "prod"]).default("development"),
+  NODE_ENV: z
+    .enum(["development", "prod", "production"])
+    .transform((value) => value === "production" ? "prod" : value)
+    .default("development"),
+
   LOGGER_LEVEL: z.enum(["error", "debug", "info"]).optional(),
 });
 
