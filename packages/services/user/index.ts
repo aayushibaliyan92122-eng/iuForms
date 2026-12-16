@@ -81,7 +81,7 @@ export default class UserService {
 
 
       const isValid = await bcrypt.compare(password,existingUser.passwordHash)
-      if(!isValid){"invalid credentials"}
+      if(!isValid){ throw new Error ("invalid credentials")}
 
       const {token} = await this.generateUserToken({id : existingUser.id})
 

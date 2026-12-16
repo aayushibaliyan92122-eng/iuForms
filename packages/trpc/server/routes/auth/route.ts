@@ -70,7 +70,20 @@ export const authRouter = router(
                     console.log("SIGNIN USER PROCEDURE RUNNING");
                     const {email,password} = input
 
-                    const {token,id} = await userService.signInUserWithEmailAndPassword({email,password})
+                   // const {token,id} = await userService.signInUserWithEmailAndPassword({email,password})
+                    let result;
+
+try {
+  result = await userService.signInUserWithEmailAndPassword({
+    email,
+    password,
+  });
+} catch (error) {
+  console.error("SIGNIN SERVICE ERROR:", error);
+  throw error;
+}
+
+const { token, id } = result;
 
                     // Log the signed-in user id to the server terminal
                     console.log("SIGNED IN USER ID:", id);
