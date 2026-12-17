@@ -88,11 +88,12 @@ const { token, id } = result;
                     // Log the signed-in user id to the server terminal
                     console.log("SIGNED IN USER ID:", id);
 
-                   ctx.setCookie("token", token, {
-                         httpOnly: true,
-                         secure: false,
-                         sameSite: "lax",
-                         maxAge: 30 * 24 * 60 * 60 * 1000,
+ ctx.setCookie("token", token, {
+  httpOnly: true,
+  secure: true,
+  sameSite: "none",
+  path: "/",
+  maxAge: 30 * 24 * 60 * 60 * 1000,
 });
                     return { id }
                 }),
