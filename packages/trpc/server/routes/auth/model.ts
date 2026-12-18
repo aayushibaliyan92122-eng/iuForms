@@ -34,7 +34,7 @@ export const getLoggedInUserInfoOutputModel = z.object({
     createdAt: z.string().nullable().optional().describe("Account creation timestamp"),
 })
 
-export const signOutUserInputModel = z.object({}).optional();
+export const signOutUserInputModel = z.object({})
 export const signOutUserOutputModel = z.object({
   success: z.boolean(),
 });

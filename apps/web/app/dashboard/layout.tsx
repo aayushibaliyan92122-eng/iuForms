@@ -35,7 +35,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
     const handleSignOut = async () => {
         try {
-            await signOutAsync();
+            await signOutAsync({});
             router.push("/");
         } catch (error) {
             setSignOutError(error instanceof Error ? error.message : "Unable to sign out.");
