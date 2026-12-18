@@ -27,7 +27,8 @@ export default function SignupPage() {
             password,
         });
 
-        router.push("/dashboard/forms");
+        // router.push("/dashboard/forms");
+        router.push("/signin");
     };
 
     return (
